@@ -1,16 +1,35 @@
 {
-  "status": "design_only_not_deployed",
-  "orchestrator": "IBM watsonx Orchestrate (not configured)",
-  "model_provider": "IBM Models (not configured)",
-  "optional_workflow_builder": "IBM Langflow (not required or configured)",
-  "coordination": "A future Orchestrate workflow should route safety cues before ordinary response generation and pass only consented, minimum-necessary context.",
+  "status": "demo_implemented_ibm_not_connected",
+  "last_updated": "2026-12-04",
+  "orchestrator": "IBM watsonx Orchestrate (adapter code complete; agent not yet created or connected)",
+  "model_provider": "IBM Models (selected inside Orchestrate — not configured)",
+  "optional_workflow_builder": "IBM Langflow (not required; use for visual RAG/flow design if desired)",
+  "demo_routing": {
+    "description": "Four-layer local pipeline in server.py. Safety always routes first.",
+    "layers": [
+      {"order": 1, "id": "safety_check", "trigger": "keyword scan for immediate-danger language", "note": "NOT a clinical risk assessment or suicide prediction"},
+      {"order": 2, "id": "distress_check", "trigger": "keyword scan for significant distress terms", "note": "NOT a diagnosis; surfaces attributed knowledge-base snippet"},
+      {"order": 3, "id": "awareness_rag", "trigger": "topic keyword matching against knowledge/awareness.json", "note": "returns source-attributed wellness information"},
+      {"order": 4, "id": "conversation", "trigger": "fallback for all other messages", "note": "supportive, non-diagnostic reply"}
+    ]
+  },
+  "coordination": "In live Orchestrate mode, the safety agent must be evaluated before all other agents. Distress context is for supportive routing only — it must never diagnose or predict. Only minimum-necessary context should be passed between agents.",
   "agents": [
-    {"id":"conversation", "responsibility":"Empathetic, non-clinical conversation and clarification."},
-    {"id":"awareness", "responsibility":"Retrieve approved awareness information and cite its source."},
-    {"id":"distress_context", "responsibility":"Identify language that may warrant additional care; never diagnose or predict."},
-    {"id":"emotional_trends", "responsibility":"Summarize user-consented check-ins over time."},
-    {"id":"prevention", "responsibility":"Offer optional, low-risk coping and wellness practices."},
-    {"id":"safety", "responsibility":"Prioritize immediate supportive guidance and user-led escalation."},
-    {"id":"human_support", "responsibility":"Show verified local support options and help users reach a trusted person."}
+    {"id": "conversation",     "responsibility": "Empathetic, non-clinical conversation and clarification."},
+    {"id": "awareness",        "responsibility": "Retrieve approved awareness information from the knowledge base and cite its source."},
+    {"id": "distress_context", "responsibility": "Identify language that may warrant additional care; never diagnose or predict. Supportive routing only."},
+    {"id": "emotional_trends", "responsibility": "Summarise user-consented check-ins over time. Trend data stays local unless user opts in to a secure service path."},
+    {"id": "prevention",       "responsibility": "Offer optional, low-risk coping and wellness practices from the curated knowledge base."},
+    {"id": "safety",           "responsibility": "Prioritise immediate supportive guidance and user-led escalation. Direct users to emergency services and findahelpline.com."},
+    {"id": "human_support",    "responsibility": "Show verified local support options and help users reach a trusted person. Helpline numbers must be verified per region before deployment."}
+  ],
+  "ibm_setup_steps": [
+    "1. Create a dedicated MindBridge agent in your IBM watsonx Orchestrate Trial instance (do not reuse 'nutra').",
+    "2. Configure the agent with an IBM Model (e.g. ibm/granite-13b-chat-v2). Do not use Groq or any external provider.",
+    "3. Obtain the agent ID and your instance URL from the Orchestrate settings page.",
+    "4. Obtain an API key from IBM Cloud IAM (not from the Orchestrate UI). Keep it secret.",
+    "5. Set IBM_WATSONX_ORCHESTRATE_URL, IBM_WATSONX_ORCHESTRATE_API_KEY, IBM_WATSONX_ORCHESTRATE_AGENT_ID as environment variables (see .env.example).",
+    "6. Start server.py — it will print 'IBM watsonx Orchestrate' in the startup line and delegate to the agent.",
+    "7. Verify with: curl -X POST http://127.0.0.1:8000/api/chat -H 'Content-Type: application/json' -d '{\"message\": \"Hello'}' and confirm 'source': 'ibm_orchestrate' in the response."
   ]
 }

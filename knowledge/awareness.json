@@ -1,6 +1,137 @@
 [
-  {"title":"A grounding pause", "body":"Try naming five things you can see, four you can feel, three you can hear, two you can smell, and one you can taste. Stop if it feels uncomfortable.", "source":"Prototype self-care exercise; not clinical treatment."},
-  {"title":"Stress and small steps", "body":"When a task feels large, choose one small next step and a short time to begin. A break, water, food, or a brief walk may also help some people.", "source":"General wellness suggestion; individual needs vary."},
-  {"title":"Reach out to someone", "body":"You could message someone you trust with a specific request, such as asking them to sit with you or listen for a few minutes.", "source":"General support suggestion; not a substitute for professional help."},
-  {"title":"Professional support", "body":"A counselor, doctor, or other qualified mental health professional can help you explore what is going on and discuss options.", "source":"General awareness information."}
+  {
+    "id": "grounding-54321",
+    "category": "grounding",
+    "title": "5-4-3-2-1 grounding",
+    "body": "Name five things you can see, four you can physically feel, three you can hear, two you can smell, and one you can taste. Pause between each. Stop if it feels uncomfortable — you don't need to complete every step.",
+    "source": "Adapted from sensory grounding techniques described in trauma-informed care literature.",
+    "source_url": "https://www.samhsa.gov/sites/default/files/trauma-informed-care.pdf",
+    "tags": ["grounding", "anxiety", "overwhelm"]
+  },
+  {
+    "id": "slow-breath",
+    "category": "grounding",
+    "title": "A slower exhale",
+    "body": "Let your shoulders soften. Take a comfortable breath in through your nose for about four counts, then breathe out slowly for about six. The longer exhale activates the body's rest response. No need to strain — do what feels natural.",
+    "source": "Diaphragmatic breathing guidance, Harvard Health Publishing.",
+    "source_url": "https://www.health.harvard.edu/mind-and-mood/relaxation-techniques-breath-control-helps-quell-errant-stress-response",
+    "tags": ["grounding", "anxiety", "stress", "breathing"]
+  },
+  {
+    "id": "small-steps",
+    "category": "coping",
+    "title": "One small next step",
+    "body": "When a task feels too big to start, choose the single smallest concrete action — opening a document, writing one sentence, sending one message. Commit to just that. A short timer (try five minutes) can lower the barrier to starting.",
+    "source": "General productivity and cognitive-behavioural wellness guidance.",
+    "source_url": "https://www.apa.org/topics/stress",
+    "tags": ["stress", "academic", "overwhelm", "coping"]
+  },
+  {
+    "id": "water-rest",
+    "category": "self-care",
+    "title": "Basic self-care matters",
+    "body": "Dehydration, skipped meals, and poor sleep each make stress harder to manage. Even a glass of water, a small snack, or lying down for ten minutes can shift how you feel. These aren't cures, but they lower the floor.",
+    "source": "Sleep and nutrition guidance, NHS Every Mind Matters.",
+    "source_url": "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-care/",
+    "tags": ["self-care", "sleep", "nutrition", "stress"]
+  },
+  {
+    "id": "reach-out",
+    "category": "connection",
+    "title": "Reach out with a specific ask",
+    "body": "Being vague ('I'm not okay') can make it hard for others to help. Try naming a specific request: 'Can you sit with me for a bit?' or 'Can I call you tonight?' Specificity makes it easier for the person to say yes.",
+    "source": "Social support strategies, Mayo Clinic Stress Management.",
+    "source_url": "https://www.mayoclinic.org/healthy-lifestyle/stress-management/in-depth/social-support/art-20044445",
+    "tags": ["connection", "support", "isolation"]
+  },
+  {
+    "id": "professional-support",
+    "category": "help-seeking",
+    "title": "Professional support is for everyone",
+    "body": "A counsellor, psychologist, or GP can help you understand what's going on and discuss options. You don't need to be in crisis to ask for help — many people speak to a professional to build resilience and understand their patterns.",
+    "source": "Mental health help-seeking guidance, World Health Organization.",
+    "source_url": "https://www.who.int/news-room/fact-sheets/detail/mental-health-strengthening-our-response",
+    "tags": ["help-seeking", "professional", "general"]
+  },
+  {
+    "id": "study-stress",
+    "category": "academic",
+    "title": "Managing academic stress",
+    "body": "Break large assignments into milestones with individual deadlines. Avoid cramming by reviewing material in short, spaced sessions. Notice whether perfectionism is making tasks feel impossible — aim for 'done and adequate' rather than 'perfect'.",
+    "source": "Academic stress guidance, American Psychological Association.",
+    "source_url": "https://www.apa.org/topics/stress/college",
+    "tags": ["academic", "exams", "stress", "students"]
+  },
+  {
+    "id": "sleep-hygiene",
+    "category": "self-care",
+    "title": "Sleep and mental health",
+    "body": "Poor sleep and poor mental health reinforce each other. Keeping a consistent sleep and wake time (even on weekends), reducing screens for 30 minutes before bed, and keeping the bedroom cool and dark are well-supported first steps.",
+    "source": "Sleep hygiene recommendations, National Sleep Foundation.",
+    "source_url": "https://www.sleepfoundation.org/sleep-hygiene",
+    "tags": ["sleep", "self-care", "anxiety", "mood"]
+  },
+  {
+    "id": "social-anxiety",
+    "category": "anxiety",
+    "title": "Social situations and anxiety",
+    "body": "It's common to feel self-conscious or anxious in social situations. Focusing attention outward (genuinely curious questions, active listening) rather than monitoring yourself can reduce self-focused anxiety. Gradual exposure to avoided situations, at a pace that feels manageable, tends to reduce avoidance over time.",
+    "source": "Social anxiety coping strategies, Anxiety and Depression Association of America (ADAA).",
+    "source_url": "https://adaa.org/understanding-anxiety/social-anxiety-disorder/treatment",
+    "tags": ["anxiety", "social", "students"]
+  },
+  {
+    "id": "loneliness",
+    "category": "connection",
+    "title": "When loneliness is heavy",
+    "body": "Loneliness is distinct from being alone — it's a signal that your need for connection isn't being met. Small actions can help: a brief text to someone you trust, attending one recurring group event without pressure to socialise deeply, or volunteering. If loneliness feels persistent, speaking to a counsellor can help.",
+    "source": "Loneliness and social connection guidance, Mental Health Foundation (UK).",
+    "source_url": "https://www.mentalhealth.org.uk/explore-mental-health/a-z-topics/loneliness",
+    "tags": ["connection", "loneliness", "students"]
+  },
+  {
+    "id": "mindful-pause",
+    "category": "grounding",
+    "title": "A mindful pause",
+    "body": "Notice what you are doing right now — just this, nothing else. If your mind has drifted, that's normal. Gently return attention to the present moment without judgment. You don't need a formal meditation practice to use this; it can be a few seconds or a few minutes.",
+    "source": "Mindfulness-based stress reduction (MBSR) foundational practice, Jon Kabat-Zinn. Summarised by Greater Good Science Center.",
+    "source_url": "https://greatergood.berkeley.edu/topic/mindfulness/definition",
+    "tags": ["grounding", "mindfulness", "stress"]
+  },
+  {
+    "id": "anger-and-stress",
+    "category": "coping",
+    "title": "Anger as information",
+    "body": "Anger is often a signal that something important to you has been threatened or disrespected. Before acting on it, naming what's underneath — fear, hurt, injustice — can help you decide how to respond rather than react. Physical movement (a walk, some exercise) can lower physiological arousal.",
+    "source": "Emotion regulation guidance, APA Help Center.",
+    "source_url": "https://www.apa.org/topics/anger/control",
+    "tags": ["anger", "coping", "stress", "emotions"]
+  },
+  {
+    "id": "grief-loss",
+    "category": "loss",
+    "title": "Grief and loss",
+    "body": "Grief doesn't follow a fixed timeline or sequence of stages. Feelings may come in waves and may resurface unexpectedly. Allowing yourself to grieve — including rest, reduced expectations of yourself, and reaching out — is not weakness. If grief is severely disrupting daily life for an extended period, speaking to a professional can help.",
+    "source": "Grief and bereavement guidance, Mayo Clinic.",
+    "source_url": "https://www.mayoclinic.org/patient-visitor-guide/support-groups/what-is-grief",
+    "tags": ["grief", "loss", "students"]
+  },
+  {
+    "id": "distress-not-diagnosis",
+    "category": "awareness",
+    "title": "Distress is not a diagnosis",
+    "body": "Feeling persistently sad, worried, or overwhelmed does not mean you have a mental health condition. Distress is a human response to difficult circumstances. At the same time, if these feelings are significantly affecting your daily life, work, or relationships, it is worth speaking to a qualified professional — not because something is 'wrong' with you, but because support exists.",
+    "source": "Mental health awareness guidance, World Health Organization.",
+    "source_url": "https://www.who.int/health-topics/mental-health",
+    "tags": ["awareness", "general", "students"]
+  },
+  {
+    "id": "emergency-resources",
+    "category": "safety",
+    "title": "In immediate distress",
+    "body": "If you or someone else may be in immediate danger, please contact your local emergency number (such as 000 in Australia, 999 in the UK, or 911 in the US), go to a hospital emergency department, or call a crisis line. MindBridge is not monitored and cannot contact help on your behalf.",
+    "source": "Crisis resource guidance. Helpline numbers must be verified for your location before use.",
+    "source_url": "https://findahelpline.com/",
+    "tags": ["safety", "crisis", "emergency"]
+  }
 ]
