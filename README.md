@@ -4,6 +4,14 @@ MindBridge is a privacy-conscious mental wellness awareness prototype for colleg
 
 > **Not clinical care.** MindBridge does not diagnose, predict suicide, monitor users, or replace a licensed professional. Its keyword safety cue is not a clinical risk assessment. If someone may be in immediate danger, call local emergency services or a trusted person now.
 
+## Project submission files
+
+- [`yourproblemstatement.pdf`](yourproblemstatement.pdf) — project problem statement, proposed solution, architecture, safety boundaries, and implementation status.
+- [`projectpresentation.pptx`](projectpresentation.pptx) — editable project overview presentation.
+- [`docs/mindbridge-cover-illustration.png`](docs/mindbridge-cover-illustration.png) — original illustration used on the presentation cover.
+
+The submission materials describe IBM watsonx Orchestrate and IBM Granite as the intended AI path. The dedicated agent, credentials, and public cloud deployment are still unconfigured and are not represented as live.
+
 ---
 
 ## Quick start (demo mode — no credentials needed)
