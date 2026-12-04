@@ -1,0 +1,16 @@
+{
+  "status": "design_only_not_deployed",
+  "orchestrator": "IBM watsonx Orchestrate (not configured)",
+  "model_provider": "IBM Models (not configured)",
+  "optional_workflow_builder": "IBM Langflow (not required or configured)",
+  "coordination": "A future Orchestrate workflow should route safety cues before ordinary response generation and pass only consented, minimum-necessary context.",
+  "agents": [
+    {"id":"conversation", "responsibility":"Empathetic, non-clinical conversation and clarification."},
+    {"id":"awareness", "responsibility":"Retrieve approved awareness information and cite its source."},
+    {"id":"distress_context", "responsibility":"Identify language that may warrant additional care; never diagnose or predict."},
+    {"id":"emotional_trends", "responsibility":"Summarize user-consented check-ins over time."},
+    {"id":"prevention", "responsibility":"Offer optional, low-risk coping and wellness practices."},
+    {"id":"safety", "responsibility":"Prioritize immediate supportive guidance and user-led escalation."},
+    {"id":"human_support", "responsibility":"Show verified local support options and help users reach a trusted person."}
+  ]
+}
