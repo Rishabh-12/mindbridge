@@ -36,15 +36,17 @@ The server prints `MindBridge — local demo (IBM not configured)` to confirm de
 | IBM watsonx Orchestrate adapter | ✅ Code ready — not connected (see IBM setup below) |
 | Grounding practice carousel (5 exercises) | ✅ Live |
 | Human-support link (findahelpline.com) | ✅ Live — verify for your region before deployment |
-| Test suite — 66 tests | ✅ All passing |
+| Automated checks | GitHub Actions runs the Python suite and JavaScript syntax check |
 
 ---
 
 ## IBM watsonx Orchestrate setup (optional — live mode)
 
-When all three environment variables below are set, `server.py` automatically
-delegates chat requests to IBM watsonx Orchestrate instead of the local demo.
-On any error it falls back to demo mode transparently.
+The browser demo stays local by default. A per-message consent checkbox can
+allow ordinary conversation text to reach a configured IBM agent. Safety,
+distress, and awareness routes are checked locally first and are never sent to
+IBM by this demo. If configuration is missing or an IBM request fails, the
+server falls back to a local response.
 
 ### Prerequisites
 
@@ -52,7 +54,9 @@ On any error it falls back to demo mode transparently.
 2. A **dedicated MindBridge agent** created in your Orchestrate workspace.  
    Do **not** repurpose the existing `nutra` agent.
 3. The agent's ID and your instance URL from the Orchestrate settings page.
-4. An **Orchestrate API key** from the IBM Cloud IAM page (never from source control).
+4. An **IBM Cloud IAM API key** (or service ID key) with access to the instance.
+   The server exchanges it for a short-lived IAM token; it never sends the key
+   to the browser. Keep it in a secure deployment secret store.
 
 ### Configuration
 
@@ -77,18 +81,35 @@ The server startup line changes to `MindBridge — IBM watsonx Orchestrate` when
 
 ### IBM model selection
 
-The Orchestrate agent must be configured with an **IBM model** (e.g., `ibm/granite-13b-chat-v2`).
-Do **not** route through Groq or any external provider. The model is selected inside Orchestrate — the adapter passes only the user message and context dict.
+The dedicated Orchestrate agent must be configured with an available **IBM
+Granite model** in your instance. Select a model shown as available in the IBM
+workspace; do not use Groq or another external provider. The adapter passes a
+single user message and an optional conversation thread ID.
+
+### Deploying the web app on IBM Cloud Code Engine
+
+The repository includes a `Dockerfile` for the Python web server. In the IBM
+Cloud console, open Code Engine, select or create a project, create an
+application from source, and use this public repository on its `main` branch.
+Code Engine detects the `Dockerfile`; deploy the app with its public endpoint
+enabled if you want a public demo. Add the three `IBM_WATSONX_ORCHESTRATE_*`
+values through Code Engine's secret-backed environment variables, then redeploy.
+Do not add credentials to GitHub or paste them into the source files.
+
+Review the Code Engine project, registry, resource, and quota/cost details
+before creating or deploying cloud resources. The resulting IBM URL is not
+available until Code Engine finishes deployment and reports the app as Ready.
 
 ### Verifying the connection
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/chat \
      -H "Content-Type: application/json" \
-     -d '{"message": "Hello"}'
+     -d '{"message": "Hello", "allow_remote": true}'
 ```
 
 A successful IBM response includes `"source": "ibm_orchestrate"` in the JSON.
+This is a manual verification step; the current project has no IBM credentials or deployed agent, so no successful live response is claimed.
 
 > **Security reminder:** Never commit `.env`, API keys, screenshots of credentials, or logs that contain credentials to any repository.
 
@@ -102,8 +123,9 @@ Browser UI (vanilla HTML / CSS / JS)
  ├─ /api/awareness (GET): keyword-matched knowledge-base snippets
  └─ /api/chat (POST): safety-first routing
         │
-        ├─ IBM watsonx Orchestrate (when configured)
-        │    └─ IBM Model (Granite or similar — set in Orchestrate)
+        ├─ Local safety → distress → awareness/RAG (always first)
+        ├─ IBM watsonx Orchestrate (only ordinary chat with per-message consent)
+        │    └─ IBM Granite model selected in the dedicated agent
         │
         └─ Local demo fallback (always available)
              Layer 1: safety_check    — keyword screen → human support guidance
@@ -142,7 +164,7 @@ Helpline numbers are **not** hard-coded. The safety entry links to [findahelplin
 
 ## Privacy and safety
 
-- No account, analytics, or remote AI call in demo mode.
+- No account, analytics, or remote AI call unless a user opts in for an ordinary chat message and IBM is configured.
 - Journal and mood data are entirely in the user's browser `localStorage`. They are never sent to the server.
 - The chat endpoint processes one message at a time and stores nothing.
 - Access logs are suppressed to avoid recording user query strings.
@@ -157,7 +179,7 @@ Helpline numbers are **not** hard-coded. The safety entry links to [findahelplin
 python -m unittest discover -s tests
 ```
 
-66 tests covering safety routing, distress routing, RAG matching, full pipeline priority, IBM adapter configuration and auth, knowledge-base integrity, trend calculation, privacy boundaries, and search scoring. All pass.
+The suite covers safety and distress routing, local awareness matching, consent gating, IBM request configuration, knowledge-base integrity, trend calculations, and privacy boundaries. GitHub Actions runs the checks on pushes and pull requests.
 
 ---
 
@@ -172,13 +194,14 @@ python -m unittest discover -s tests
 | `IBM_WATSONX_PROJECT_ID` | No | Project ID if needed for Orchestrate flows |
 | `IBM_LANGFLOW_FLOW_URL` | No | Only if a visual Langflow RAG workflow is deployed |
 | `PORT` | No | Server port (default 8000) |
+| `HOST` | No | Bind address (local default `127.0.0.1`; container default `0.0.0.0`) |
 
 ---
 
 ## Limitations and remaining setup
 
-- **IBM connection is not verified end-to-end.** The adapter code is complete and correct per the documented Orchestrate REST API, but no live request has been made. You must create a dedicated MindBridge agent in Orchestrate, obtain its ID, and test with real credentials.
+- **IBM connection is not verified end-to-end.** The adapter uses the IBM IAM token flow and the documented Orchestrate chat-completions route, but no live request has been made. Create a dedicated MindBridge agent, configure an IBM Granite model, provide the agent ID and secret-backed environment values, and run the smoke test.
 - **Helpline numbers must be verified** for your users' region before deployment. The current safety entry links to `findahelpline.com` only.
 - **No clinical review has occurred.** This prototype has not been reviewed by a mental health professional. It must not be used as a substitute for clinical care.
-- **No consent or retention UI** exists for a live service. Add these before exposing to real users.
-- The Orchestrate adapter normalises the response format from two known Orchestrate reply shapes (`output` and `result.text`). Verify against your specific agent's output format during integration testing.
+- Consent is a one-message browser choice for ordinary chat. It is not a substitute for formal informed consent, privacy review, data retention controls, or clinical/safety review before real-world use.
+- The hosted URL and IBM connection still need to be deployed and verified in the user's IBM Cloud account.

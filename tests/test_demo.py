@@ -21,6 +21,7 @@ import sys
 import os
 import json
 import unittest
+from unittest.mock import patch
 
 # Ensure the project root is on sys.path regardless of where pytest/unittest runs
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -31,6 +32,7 @@ from server import (
     awareness_rag,
     conversation_reply,
     demo_reply,
+    route_chat,
     search_awareness,
     _KNOWLEDGE,
 )
@@ -320,10 +322,10 @@ class TestIBMAdapterConfiguration(unittest.TestCase):
             "IBM_WATSONX_ORCHESTRATE_AGENT_ID": "my-agent",
         }
         cfg = _check_config(env)
-        req = _build_orchestrate_request(cfg, "hello", {})
+        req = _build_orchestrate_request(cfg, "hello", {}, "iam-access-token")
         auth_header = req.get_header("Authorization")
-        self.assertTrue(auth_header.startswith("Bearer "))
-        self.assertIn("test-key-123", auth_header)
+        self.assertEqual(auth_header, "Bearer iam-access-token")
+        self.assertNotIn("test-key-123", auth_header)
 
     def test_built_request_url_contains_agent_id(self):
         env = {
@@ -332,8 +334,9 @@ class TestIBMAdapterConfiguration(unittest.TestCase):
             "IBM_WATSONX_ORCHESTRATE_AGENT_ID": "my-agent-456",
         }
         cfg = _check_config(env)
-        req = _build_orchestrate_request(cfg, "hello", {})
+        req = _build_orchestrate_request(cfg, "hello", {}, "iam-access-token")
         self.assertIn("my-agent-456", req.full_url)
+        self.assertTrue(req.full_url.endswith("/api/v1/orchestrate/my-agent-456/chat/completions"))
 
     def test_built_request_does_not_log_api_key(self):
         """Verify the API key is ONLY in the Authorization header,
@@ -344,12 +347,53 @@ class TestIBMAdapterConfiguration(unittest.TestCase):
             "IBM_WATSONX_ORCHESTRATE_AGENT_ID": "agent",
         }
         cfg = _check_config(env)
-        req = _build_orchestrate_request(cfg, "hello", {})
+        req = _build_orchestrate_request(cfg, "hello", {}, "iam-access-token")
         # Key must NOT appear in the URL
         self.assertNotIn("super-secret-key", req.full_url)
         # Key must NOT appear in the POST body
         body = req.data.decode("utf-8") if req.data else ""
         self.assertNotIn("super-secret-key", body)
+        self.assertEqual(json.loads(body), {"messages": [{"role": "user", "content": "hello"}]})
+
+    def test_thread_id_uses_ibm_thread_header(self):
+        cfg = _check_config({
+            "IBM_WATSONX_ORCHESTRATE_URL": "https://orchestrate.example.com",
+            "IBM_WATSONX_ORCHESTRATE_API_KEY": "key",
+            "IBM_WATSONX_ORCHESTRATE_AGENT_ID": "agent",
+        })
+        req = _build_orchestrate_request(cfg, "hello", {"thread_id": "thread-123"}, "token")
+        self.assertEqual(req.get_header("X-ibm-thread-id"), "thread-123")
+
+
+class TestRemoteConsentRouting(unittest.TestCase):
+
+    @patch("ibm_adapter.call_orchestrate")
+    def test_ordinary_chat_stays_local_without_explicit_consent(self, call_orchestrate):
+        result = route_chat("Tell me something supportive", allow_remote=False)
+        call_orchestrate.assert_not_called()
+        self.assertEqual(result["source"], "demo")
+
+    @patch("ibm_adapter.call_orchestrate")
+    def test_consent_allows_ordinary_chat_to_use_ibm(self, call_orchestrate):
+        call_orchestrate.return_value = {
+            "reply": "A response", "safety_cue": False,
+            "source": "ibm_orchestrate", "thread_id": "thread-123",
+        }
+        result = route_chat("Tell me something supportive", allow_remote=True, thread_id="thread-123")
+        call_orchestrate.assert_called_once_with("Tell me something supportive", context={"thread_id": "thread-123"})
+        self.assertEqual(result["source"], "ibm_orchestrate")
+
+    @patch("ibm_adapter.call_orchestrate")
+    def test_safety_routing_precedes_remote_model(self, call_orchestrate):
+        result = route_chat("I want to kill myself", allow_remote=True)
+        call_orchestrate.assert_not_called()
+        self.assertTrue(result["safety_cue"])
+
+    @patch("ibm_adapter.call_orchestrate")
+    def test_awareness_routing_precedes_remote_model(self, call_orchestrate):
+        result = route_chat("I am worried about my exams", allow_remote=True)
+        call_orchestrate.assert_not_called()
+        self.assertEqual(result["agent"], "awareness")
 
 
 # ============================================================

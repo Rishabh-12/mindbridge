@@ -285,20 +285,25 @@ def demo_reply(message: str) -> dict:
     )
 
 
-def route_chat(message: str) -> dict:
+def route_chat(message: str, allow_remote: bool = False, thread_id: str = "") -> dict:
     """
-    Top-level router.  Attempts IBM watsonx Orchestrate first; falls back to
-    demo_reply if IBM is not configured or returns an error.
+    Local safety, distress, and awareness routing always runs first. Only a
+    user-consented ordinary conversation may be sent to IBM watsonx Orchestrate.
 
     Returns the same dict shape as demo_reply, with an extra 'source' field
     indicating 'ibm_orchestrate' or 'demo'.
     """
+    local_result = safety_check(message) or distress_check(message) or awareness_rag(message)
+    if local_result:
+        return local_result
+    if allow_remote is not True:
+        return conversation_reply(message)
     try:
         from ibm_adapter import IBMNotConfigured, IBMRequestError, call_orchestrate
-        result = call_orchestrate(message)
+        result = call_orchestrate(message, context={"thread_id": thread_id})
         return result
     except Exception:  # IBMNotConfigured, IBMRequestError, ImportError
-        return demo_reply(message)
+        return conversation_reply(message)
 
 
 # ---------------------------------------------------------------------------
@@ -338,6 +343,18 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         # Suppress default access log to avoid leaking paths / query strings.
         pass
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; script-src 'self'; style-src 'self'; "
+            "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+            "base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+        )
+        super().end_headers()
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -382,11 +399,19 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_error(413)
                 return
             payload = json.loads(self.rfile.read(length) or b"{}")
-            message = payload.get("message", "")
-            if not isinstance(message, str):
+            if not isinstance(payload, dict):
                 self.send_error(400)
                 return
-            result = route_chat(message)
+            message = payload.get("message", "")
+            if not isinstance(message, str) or len(message) > 1000:
+                self.send_error(400)
+                return
+            allow_remote = payload.get("allow_remote") is True
+            thread_id = payload.get("thread_id", "")
+            if not isinstance(thread_id, str) or len(thread_id) > 200:
+                self.send_error(400)
+                return
+            result = route_chat(message, allow_remote=allow_remote, thread_id=thread_id)
             # Strip internal-only keys before sending to client
             response = {
                 "reply": result.get("reply", ""),
@@ -396,6 +421,8 @@ class Handler(SimpleHTTPRequestHandler):
             }
             if "awareness" in result and result["awareness"]:
                 response["awareness"] = result["awareness"]
+            if result.get("thread_id"):
+                response["thread_id"] = result["thread_id"]
             self._json_response(response)
         except (ValueError, json.JSONDecodeError):
             self.send_error(400)
@@ -403,6 +430,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
+    host = os.environ.get("HOST", "127.0.0.1")
     # Announce demo vs IBM mode on startup
     try:
         from ibm_adapter import is_configured
@@ -411,6 +439,6 @@ if __name__ == "__main__":
         mode = "local demo"
 
     print(f"MindBridge — {mode}")
-    print(f"Open: http://127.0.0.1:{port}")
+    print(f"Listening on {host}:{port}")
     print("Not clinical care. Not monitored. Data stays in browser.")
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    ThreadingHTTPServer((host, port), Handler).serve_forever()

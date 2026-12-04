@@ -4,6 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f3"><title>MindBridge — a little space for you</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="improvements.css">
 </head>
 <body>
   <!-- Demo mode notice — updated by app.js if IBM is live -->
@@ -128,6 +129,10 @@
             <button>Help me slow down</button>
             <button>I can't sleep</button>
           </div>
+          <label class="ai-consent" for="allow-ibm">
+            <input id="allow-ibm" type="checkbox">
+            <span>For this message, allow ordinary chat text to go to IBM watsonx Orchestrate when it is configured. Safety, distress, and awareness messages are handled locally first. This choice resets when you close the page.</span>
+          </label>
           <form id="chat-form">
             <input id="chat-input" maxlength="1000" placeholder="Share what you feel comfortable with&hellip;" aria-label="Your message">
             <button aria-label="Send message">&#8593;</button>

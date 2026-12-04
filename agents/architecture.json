@@ -1,7 +1,7 @@
 {
   "status": "demo_implemented_ibm_not_connected",
   "last_updated": "2026-12-04",
-  "orchestrator": "IBM watsonx Orchestrate (adapter code complete; agent not yet created or connected)",
+  "orchestrator": "IBM watsonx Orchestrate (IAM-authenticated runtime adapter implemented; dedicated agent not yet connected or verified)",
   "model_provider": "IBM Models (selected inside Orchestrate — not configured)",
   "optional_workflow_builder": "IBM Langflow (not required; use for visual RAG/flow design if desired)",
   "demo_routing": {
@@ -13,7 +13,7 @@
       {"order": 4, "id": "conversation", "trigger": "fallback for all other messages", "note": "supportive, non-diagnostic reply"}
     ]
   },
-  "coordination": "In live Orchestrate mode, the safety agent must be evaluated before all other agents. Distress context is for supportive routing only — it must never diagnose or predict. Only minimum-necessary context should be passed between agents.",
+  "coordination": "The current server always handles safety, distress, and awareness/RAG locally before any remote request. Only ordinary chat may be sent to the dedicated Orchestrate agent after explicit per-message user consent. Distress context is for supportive routing only — it must never diagnose or predict. Only minimum-necessary context should be passed between agents.",
   "agents": [
     {"id": "conversation",     "responsibility": "Empathetic, non-clinical conversation and clarification."},
     {"id": "awareness",        "responsibility": "Retrieve approved awareness information from the knowledge base and cite its source."},
@@ -25,11 +25,12 @@
   ],
   "ibm_setup_steps": [
     "1. Create a dedicated MindBridge agent in your IBM watsonx Orchestrate Trial instance (do not reuse 'nutra').",
-    "2. Configure the agent with an IBM Model (e.g. ibm/granite-13b-chat-v2). Do not use Groq or any external provider.",
+    "2. Configure the dedicated agent with an IBM Granite model that is available in the account. Do not use Groq or any external provider.",
     "3. Obtain the agent ID and your instance URL from the Orchestrate settings page.",
     "4. Obtain an API key from IBM Cloud IAM (not from the Orchestrate UI). Keep it secret.",
     "5. Set IBM_WATSONX_ORCHESTRATE_URL, IBM_WATSONX_ORCHESTRATE_API_KEY, IBM_WATSONX_ORCHESTRATE_AGENT_ID as environment variables (see .env.example).",
-    "6. Start server.py — it will print 'IBM watsonx Orchestrate' in the startup line and delegate to the agent.",
-    "7. Verify with: curl -X POST http://127.0.0.1:8000/api/chat -H 'Content-Type: application/json' -d '{\"message\": \"Hello'}' and confirm 'source': 'ibm_orchestrate' in the response."
+    "6. Store the IAM key in a server-side secret store and set the three required environment variables. Never expose them in browser code.",
+    "7. Start server.py. Only ordinary chat messages with allow_remote=true can reach IBM; safety, distress, and awareness routes remain local.",
+    "8. Smoke-test using one non-sensitive ordinary message with allow_remote=true and confirm source='ibm_orchestrate'. No IBM response has been verified yet."
   ]
 }
